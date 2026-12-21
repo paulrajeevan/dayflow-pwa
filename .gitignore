@@ -1,0 +1,17 @@
+node_modules/
+dist/
+server/dist/
+client/dist/
+.env
+.env.local
+.dev.vars
+.wrangler/
+worker-configuration.d.ts
+server/data/*.sqlite
+server/data/*.sqlite-wal
+server/data/*.sqlite-shm
+server/data/.secret
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
