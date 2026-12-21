@@ -20,7 +20,7 @@
     "cf-typegen": "npx wrangler types"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^13.1.1",
+    "@simplewebauthn/server": "^14.2.1",
     "hono": "^4.7.4",
     "zod": "^3.24.2"
   },
