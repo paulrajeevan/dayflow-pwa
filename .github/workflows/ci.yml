@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    name: Client PWA Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install client dependencies
+        run: npm --prefix client ci
+      - name: Typecheck and build PWA
+        run: npm --prefix client run build
+      - name: Verify PWA output artifacts
+        run: |
+          test -f client/dist/index.html
+          test -f client/dist/manifest.webmanifest
+          test -f client/dist/sw.js
+      - name: Upload client-dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist
+          retention-days: 1
+
+  server:
+    name: Local Node Server Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install server dependencies
+        run: npm --prefix server ci
+      - name: Build server TypeScript
+        run: npm --prefix server run build
+
+  worker:
+    name: Worker Check & Wrangler Dry-Run
+    needs: [client]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install root dependencies
+        run: npm ci
+      - name: Check D1 SQL migrations
+        run: npm run check:migrations
+      - name: Typecheck Worker
+        run: npm run check:worker
+      - name: Download client-dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist
+      - name: Wrangler deploy dry-run
+        run: npx wrangler deploy --dry-run

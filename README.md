@@ -42,6 +42,28 @@ npx.cmd wrangler secret put GEMINI_API_KEY --name dayflow-pwa
 
 ---
 
+## CI/CD Pipeline
+
+- **CI (`.github/workflows/ci.yml`):** Runs on every `push` and `pull_request` to `main`:
+  - `client`: installs, typechecks, builds PWA, and verifies `index.html`, `manifest.webmanifest`, and `sw.js`.
+  - `server`: installs and compiles the local Node/Express backend.
+  - `worker`: validates D1 SQL migrations (`npm run check:migrations`), typechecks the Cloudflare Worker, and runs `npx wrangler deploy --dry-run`.
+- **CD (Cloudflare Workers Builds + `.github/workflows/cd.yml`):**
+  - Pushes to `main` automatically build and deploy via **Cloudflare Workers Builds** (no double-deploys).
+  - After push, GitHub Actions waits briefly for rollout and runs `scripts/smoke-test.mjs` against `https://dayflow-pwa.paulrajeevannimal.workers.dev`.
+  - Optional manual deploy from GitHub Actions: trigger **CD Verify & Manual Deploy** with `run_deploy = true` after adding `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets (also applies remote D1 migrations automatically).
+- **Dependabot (`.github/dependabot.yml`):** Weekly dependency update PRs for root, `client`, `server`, and `github-actions`.
+
+### Useful Commands
+```powershell
+npm.cmd run check              # Full local CI check (client + worker + migrations + server + dry-run)
+npm.cmd run check:migrations   # Validate worker/migrations/*.sql in-memory
+npm.cmd run db:migrate:remote  # Apply pending D1 migrations to production
+npm.cmd run smoke              # Probe live production endpoints
+```
+
+---
+
 ## Local Development
 
 ### Option A: Cloudflare Workers local dev

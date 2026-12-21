@@ -7,6 +7,13 @@
   "scripts": {
     "build:client": "npm --prefix client install --no-audit --no-fund && npm --prefix client run build",
     "build": "npm run build:client && npx tsc -p worker/tsconfig.json --noEmit",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "check:worker": "npx tsc -p worker/tsconfig.json --noEmit",
+    "check:server": "npm --prefix server run build",
+    "check": "npm run build && npm run check:migrations && npm run check:server && npx wrangler deploy --dry-run",
+    "db:migrate:local": "npx wrangler d1 migrations apply dayflow-pwa-db --local",
+    "db:migrate:remote": "npx wrangler d1 migrations apply dayflow-pwa-db --remote",
+    "smoke": "node scripts/smoke-test.mjs",
     "deploy": "npm run build && npx wrangler deploy",
     "dev:cf": "npx wrangler dev",
     "dev": "concurrently -n server,client -c indigo,emerald \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
