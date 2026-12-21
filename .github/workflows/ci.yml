@@ -71,7 +71,7 @@ jobs:
       - name: Typecheck Worker
         run: npm run check:worker
       - name: Download client-dist artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: client-dist
           path: client/dist
