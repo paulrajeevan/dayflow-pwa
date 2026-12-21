@@ -1,0 +1,33 @@
+{
+  "name": "dayflow-pwa",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./client/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dayflow-pwa-db",
+      "database_id": "c1577ac1-dd47-403f-a7b3-c9bbdf1aff5e",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "RP_NAME": "DayFlow Hub",
+    "DEFAULT_JOURNAL_FOLDER_ID": "1I8e9Xtlv6KBp5b19hhSgzqZCZNQlNjv0",
+    "DEFAULT_BUDGET_SHEET_ID": "1cCv6HQvKx1ouTVA61VUCWixYDHrE-4l-1LgwjAMOcoY",
+    "DEFAULT_GEMINI_MODEL": "gemini-2.5-flash"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "dayflow-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Passkey-protected Personal Productivity Hub PWA on Cloudflare Workers + D1 for Daily Journal Docs, Keep-style Notes, Budget Tracker Sheet, and Rapid Teach",
+  "scripts": {
+    "build:client": "npm --prefix client install --no-audit --no-fund && npm --prefix client run build",
+    "build": "npm run build:client && npx tsc -p worker/tsconfig.json --noEmit",
+    "deploy": "npm run build && npx wrangler deploy",
+    "dev:cf": "npx wrangler dev",
+    "dev": "concurrently -n server,client -c indigo,emerald \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "cf-typegen": "npx wrangler types"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.1",
+    "hono": "^4.7.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250321.0",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.4.0"
+  }
+}
